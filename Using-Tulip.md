@@ -1,0 +1,125 @@
+# Getting Started
+
+To get started with using Tulip, you will have to include it in your mod.
+To do this is quite easy, simply go to the [Tulip Config Manager Modrinth page](https://modrinth.com/mod/tulip), and pick a release from there. Make sure that you pick the correct version (e.g. if you're making a mod for 1.19, use the versions with -1.19 in them). Once you have your version, go into your mod's `build.gradle` file. Once inside, add the following line to the repositories section:
+```
+repositories {
+    // ...
+    
+    maven { url 'https://jitpack.io }
+}
+```
+This mod uses the JitPack package repository manager to distribute its versions.
+Now, after adding the line, we can now use `modImplementation` to actually add the mod as a dependency.
+To do so, go to the `dependencies` section of your `build.gradle` file and add the following line:
+```
+dependencies {
+    // other dependencies
+
+    modImplementation "com.github.TimeCubed:tulip-config-manager:a.b.c-mc.version"
+}
+```
+Replace the `a.b.c-mc.version` part with the version you can selected (make sure to switch the seperator between the versions is a -)
+Now, run `./gradlew build` in the project root if you're on Linux, or run `gradlew build` on Windows CMD.
+You should now see that Gradle has downloaded the mod and remapped it.
+
+Once Gradle finishes the build task, you're now ready to use Tulip!
+
+# Using Tulip
+
+Now that we have Tulip installed and added as a dependency, we can now use Tulip to make a simple example config.
+First, if your mod template is splitting the client and common resources, go into the client main class, otherwise go into your main class
+To help you understand what I'm referencing in this section, this will be our example project's structure:
+```
+mod_name
+|- src
+|  |- client
+|  |  |- java
+|  |  |  |- me/example/mod
+|  |  |  |  |- MainClient.java
+|  |  |- resources
+|  |  |  |- example.client.mixins.json
+|  |- main
+|  |  |- java
+|  |  |  |- me/example/mod
+|  |  |  |  |- MainServer.java
+|  |  |- resources
+|  |  |  |- fabric.mod.json
+|  |  |  |- example.mixins.json
+|- build.gradle
+```
+Of course, this isn't the full project structure you'd find if you downloaded a mod template from the fabric website, but I'm omitting all of the irrelevant files to this tutorial. MainClient.java is the client entry point for our mod, and MainServer.java is the common entry point.
+Now, head into your mod's equivalent to the MainClient.java class and it should look something like this:
+```java
+package me.example.mod;
+
+import net.fabricmc.api.ClientModInitializer;
+
+public class MainClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+
+	}
+}
+```
+In here, we will instantiate an instance of the TulipConfigManager class like so:
+```java
+package me.example.mod;
+
+import net.fabricmc.api.ClientModInitializer;
+import io.github.timecubed.tulip.TulipConfigManager;
+
+public class MainClient implements ClientModInitializer {
+	TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false);
+
+	@Override
+	public void onInitializeClient() {
+
+	}
+}
+```
+Here, we're instantiating the variable `tulipInstance` of type `TulipConfigManager` to a new instance with 2 parameters, a string and a boolean. The string is used for 2 things, the first is just your mod id. This mod id will be the one used for your config file's name. Now for the second usage, I'll have to explain what the boolean's used for. Its internal name is `absolutePath` and if it is true, then the mod will instead of making a config file at the standard fabric config directory with your mod's id as the name, it will instead use the string as a path to your config file. This is so to allow modders to make a custom directory for their mod's config. Don't forget to import the class.
+Now that we have our Tulip instance, we can add a couple of config values to it like so:
+```java
+package me.example.mod;
+
+import net.fabricmc.api.ClientModInitializer;
+import io.github.timecubed.tulip.TulipConfigManager;
+
+public class MainClient implements ClientModInitializer {
+	public static TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false);
+
+	@Override
+	public void onInitializeClient() {
+		tulipInstance.saveProperty("example-property-name", 123);
+		tulipInstance.saveProperty("another-example-property", "example-value");
+	}
+}
+```
+Here, we're using the `saveProperty()` method to, well, save properties. It's used to save values into an internal `Properties`-type variable that will store all of our config data. This method takes in 2 parameters, a string that's used as the key (or name) of your property, and a value. This can be any type of value, so long as it's not a class or a custom type (e.g. primitive types only). Now, when our mod initializes, Tulip will save these values to the internal `properties` variable, and at this point we can't do much with them. At this point in time, initializing these values is just used to set default values in case Tulip can't load the config file. To actually allow these values to be, well, not default values, we have to first make sure we loaded our config file in case there was one already. To do this, we can use the `load()` method. There is a full list of methods in [this page]() that you can explore to find methods that you might want to use. Here's an example usage of the `load()` method:
+```java
+@Override
+public void onInitializeClient() {
+	tulipInstance.saveProperty("example-property-name", 123);
+	tulipInstance.saveProperty("another-example-property", "example-value");
+
+	// Load values
+	tulipInstance.load();
+}
+```
+This method doesn't take in any parameters, and will load all the values in the config file into the internal properties variable to be used later.
+So to recap here, we saved a couple of example properties and we've now loaded some values from our config file (which may or may not exist at this point, but Tulip already handles cases like that).
+Now, we might want to modify these values or use them for something. To do this, there's a large selection of methods to get values out of the internal properties variable, and again you can check them out in [this page](). Here I'll be using the `getInteger()` and `getString()` methods, keeping in mind that our first property was of an int type, and the second was of a string type. Here's an example usage here in an example method that is in another class file named `ExampleClass.java` in `client/java/me/example/mod` (and this is why we made the tulipInstance variable `public` and `static`):
+```java
+public class ExampleClass {
+	public void exampleMethod() {
+		int value = MainClient.tulipInstance.getInteger("example-property-name");
+		String anotherValue = MainClient.tulipInstance.getString("another-example-property");
+	}
+}
+```
+Here, we're accessing our `tulipInstance` variable from within our new class file by using `MainClient.tulipInstance`. We're using the 2 methods I mentioned earlier, `getInteger()` and `getString()`, both of which take in a string value which is the property's name I mentioned earlier too. We can now use these values for whatever we want to do with them. You can also now use the `saveProperty()` method again later to set these values to something else, but make sure that after you save them you also save the config file with the new values, so as to not cause a desync between the internal mod values and the config file.
+
+# Making a Config Screen Class
+
+WIP
