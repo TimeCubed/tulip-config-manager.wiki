@@ -1,5 +1,7 @@
 # Getting Started
 
+## Installing Tulip
+
 To get started with using Tulip, you will have to include it in your mod.
 To do this is quite easy, simply go to the [Tulip Config Manager Modrinth page](https://modrinth.com/mod/tulip), and pick a release from there. Make sure that you pick the correct version (e.g. if you're making a mod for 1.19, use the versions with -1.19 in them). Once you have your version, go into your mod's `build.gradle` file. Once inside, add the following line to the repositories section:
 ```
@@ -25,7 +27,7 @@ You should now see that Gradle has downloaded the mod and remapped it.
 
 Once Gradle finishes the build task, you're now ready to use Tulip!
 
-# Using Tulip
+## Using Tulip
 
 Now that we have Tulip installed and added as a dependency, we can now use Tulip to make a simple example config.
 First, if your mod template is splitting the client and common resources, go into the client main class, otherwise go into your main class
@@ -122,4 +124,30 @@ Here, we're accessing our `tulipInstance` variable from within our new class fil
 
 # Making a Config Screen Class
 
-WIP
+In the past sections, we've installed Tulip and added it as a dependency, made a `tulipInstance` variable and used it to create several properties and loaded and saved data to and from our config file. But this isn't the full experience yet, we still haven't gotten any input from the player and didn't give them the ability to change these values we made. Here, I'm going to explain how to make a config class and how to use it to give the player the ability to change our mod's config values.
+
+## Making the Config Class
+
+First, we need to make the config class. To do this, head into the client entry point directory (or basically the directory where your MainClient class is stored), and make a `ConfigScreen.java` file. You can change this name to whatever you want, but here I'll just be using `ConfigScreen` as the name.
+Here's an example of what it would look like:
+```java
+public class ConfigScreen extends Screen {
+	private static MinecraftClient mc = MinecraftClient.getInstance();
+
+	public ConfigScreen(Text title) {
+		super(title);
+	}
+
+	@Override
+	protected void init() {
+		
+	}
+
+	@Override
+	public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+		super.render(matrices, mouseX, mouseY, delta);
+	}
+}
+```
+In this class, we have 2 main methods we will take a look at and use: `init()` and `render()`. These 2 methods will be what we use to control our config screen. Don't forget to make this class extend Minecraft's `Screen` class too. We also have a `MinecraftClient` instance here which we will use to access some utility stuff in Minecraft like Minecraft's text renderer for, well, rendering text.
+In the `init()` method, we will add all of our Widgets that we want to render and use for input, and we'll use the `render()` method to render stuff like text only.
