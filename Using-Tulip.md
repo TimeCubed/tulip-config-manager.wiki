@@ -151,3 +151,32 @@ public class ConfigScreen extends Screen {
 ```
 In this class, we have 2 main methods we will take a look at and use: `init()` and `render()`. These 2 methods will be what we use to control our config screen. Don't forget to make this class extend Minecraft's `Screen` class too. We also have a `MinecraftClient` instance here which we will use to access some utility stuff in Minecraft like Minecraft's text renderer for, well, rendering text.
 In the `init()` method, we will add all of our Widgets that we want to render and use for input, and we'll use the `render()` method to render stuff like text only.
+
+## Creating the first ButtonWidget
+
+In Minecraft, there are a bunch of Widget classes that define all of the buttons you see in option menus in-game. These range from text widgets for inputting strings to button widgets and slider widgets for constraining an integer value between some values. I highly encourage you to explore these different widgets on your own, but here I'll be explaining the most confusing one to make, which is the `ButtonWidget`.
+For most widgets, all you have to do is just call some constructor and pass in some parameters and it will return you a new instance with those parameters, but for `ButtonWidgets` specifically you have to use the `builder()` method to build a new `ButtonWidget`. So, in our config class's `init()` method, we will make a new ButtonWidget, and I'll explain how it works. Here's an example:
+```java
+protected void init() {
+	ButtonWidget exampleButton = ButtonWidget.builder(Text.of("example button text"), button -> {
+		// some code to run when the button is clicked
+	}).dimensions(this.width / 2, this.height / 2 - 75, 150, 20).build();
+	this.addDrawableChild(exampleButton);
+}
+```
+So there's a ton to go through. Firstly, the `builder()` method. It takes in 2 parameters, a `Text` object and a lambda function to run when the button's clicked. The `Text` object is used to display some string onto the button (e.g. if you wanted the button to say "hello" on it, you would use a `Text` object with a value "hello"). You can convert strings into `Text` objects by using the `Text.of()` method to convert them. Second, the lambda function is run every time the player clicks the button. The `button` parameter is the button you're making right now, so if you wanted the button text to change or something when the button's clicked, you can access it and change the message. Next is the `dimensions()` method. Its parameters are: `int x, int y, int width, int height`. Here I'm setting x and y to `this.width / 2 - 75` and `this.height / 2` respectively to center the button on the screen. Keep in mind that if you want to center a button you need to change the '75' to be half your button's width. Keep in mind that in Java, higher Y values go downwards, while lower ones go up, and higher X values go toward the right, while lower ones go to the left. Finally, there's the `build()` method. This just takes all of the parameters you put in, and returns a new `ButtonWidget` with your parameters.
+Now, after we make our button, there's this line where we add our button as a drawable child. This makes so our button actually appears and is rendered onto the screen. You don't need to do anything else for this to be rendered.
+
+All of that, is to make 1 `ButtonWidget`. But fear not, this is all mostly just some boilerplate. It's not too complicated, but if you make a lot of them it can quickly become a big mess.
+
+Now for text widgets. This is actually a lot simpler than you think. Here's some example code to make a text widget (which is actually a `TextFieldWidget`):
+```java
+protected void init() {
+	/* ... */
+	
+	TextFieldWidget exampleTextField = new TextFieldWidget(mc.textRenderer, this.width / 2 - 75, this.height / 2 + 50, 150, 20, Text.of("intfield"));
+	this.addDrawableChild(exampleTextField);
+```
+The constructor for a `TextFieldWidget` takes in: `TextRenderer textRenderer, int x, int y, int width, int height, Text text`. The first parameter is most definitely just `mc.textRenderer` (where `mc` is the variable we defined way up in the config class), and here I'm just centering our text field and adding a bit onto the y value to make it appear below the button we made earlier. I'm unsure of what the use of the `Text` object at the end is, but I usually just leave the value at "intfield". Once again we add the object as a drawable child to make it render. We can access the value in the text field by using `yourTextFieldObjectName.getText()`.
+
+And that's basically it for making a config class. From within your button widgets you can access the tulip instance and get the text of some text field widget and parse it into a value and save it and stuff like that, but I'll leave that up to you to do. Thanks for using Tulip as your config library!
