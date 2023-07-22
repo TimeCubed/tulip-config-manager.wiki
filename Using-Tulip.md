@@ -216,3 +216,4 @@ dispatcher.register(ClientCommandManager.literal("commandname").executes(context
 And as much as that seems like a ton of complicated stuff, it really isn't. The only part that matters here is the `executes(context -> {})` part, where that lambda is the code run whenever your command is executed (or run basically). In there, we use yet another lambda to open our screen, and then return 1 for success. And now if we run our command, we will see that our config screen pops up and we're finally done with making a config screen class.
 		
 And that's about it for making a config screen with Tulip. Thanks for using Tulip as your config API!
+If you have any questions or are encountering any errors, make an issues page and I'll be sure to help you out.
