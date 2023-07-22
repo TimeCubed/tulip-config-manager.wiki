@@ -177,6 +177,42 @@ protected void init() {
 	TextFieldWidget exampleTextField = new TextFieldWidget(mc.textRenderer, this.width / 2 - 75, this.height / 2 + 50, 150, 20, Text.of("intfield"));
 	this.addDrawableChild(exampleTextField);
 ```
-The constructor for a `TextFieldWidget` takes in: `TextRenderer textRenderer, int x, int y, int width, int height, Text text`. The first parameter is most definitely just `mc.textRenderer` (where `mc` is the variable we defined way up in the config class), and here I'm just centering our text field and adding a bit onto the y value to make it appear below the button we made earlier. I'm unsure of what the use of the `Text` object at the end is, but I usually just leave the value at "intfield". Once again we add the object as a drawable child to make it render. We can access the value in the text field by using `yourTextFieldObjectName.getText()`.
+The constructor for a `TextFieldWidget` takes in: `TextRenderer textRenderer, int x, int y, int width, int height, Text text`. The first parameter is most definitely just `mc.textRenderer` (where `mc` is the variable we defined way up in the config class), and here I'm just centering our text field and adding a bit onto the y value to make it appear below the button we made earlier. I'm unsure of what the use of the `Text` object at the end is, but I usually just leave the value at "intfield". Once again we add the object as a drawable child to make it render. We can access the value in the text field by using `yourTextFieldObjectName.getText()`. Here's an example of just that using a "Done" button that will close our config screen and save the value in the text field:
+```java
+protected void init() {
+	TextFieldWidget textField = new TextFieldWidget(mc.textrenderer, this.width / 2 - 75, this.height / 2, 150, 20, Text.of("intfield"));
+	this.addDrawableChild(textField);
 
-And that's basically it for making a config class. From within your button widgets you can access the tulip instance and get the text of some text field widget and parse it into a value and save it and stuff like that, but I'll leave that up to you to do. Thanks for using Tulip as your config library!
+	ButtonWidget doneButton = ButtonWidget.builder(Text.of("Done"), button -> {
+		mc.setScreen(null); // close the screen
+		String contents = textField.getText();
+
+		try {
+			int out = Integer.parseInt(contents);
+		} catch (NumberFormatException e) {
+			mc.player.sendMessage("The input you gave was not an integer!");
+			return; // don't update our property with the bad value
+		}
+
+		MainClient.tulipInstance.saveProperty("property", out);
+	}).dimensions(this.width / 2, (int) (this.height / 1.1), 150, 20).build();
+	this.addDrawableChild(doneButton);
+}
+```
+So lets go through this step by step. First, we make a new text field object. We've already done this before. Next, the `doneButton` itself. Here in the on click lambda function, we close the config screen, then grab the contents of the text field, then try to parse it into an int. If this fails, it will throw a `NumberFormatException` which we catch and then send a message to the player saying that the value entered was not an integer. We then return so we don't accidentally update our property with a bad value, and that's it. The rest is stuff I already explained at the top. Later when we need the property, we can access it with `MainClient.tulipInstance.getInteger("property")`.
+
+Now, what if we want to access our config screen? To do this, I usually use a custom command to open the screen, but there's a number of ways to do this like injecting into the options menu class and adding a button in there that opens the screen and many more creative solutions, but here I'll explain how to register a command and make it open our screen. First, head into `MainClient.java`. Then in the `onClientInitialize()` method, write these following lines:
+```java
+public void onClientInitialize() {
+	/* ... */
+
+	ClientCommandRegistrationCallback.EVENT.register(((dispatcher, registryAccess) ->
+dispatcher.register(ClientCommandManager.literal("commandname").executes(context -> {
+		mc.send() -> mc.setScreen(new ConfigScreen(Text.of("config"))));
+		return 1;
+	}))));
+```
+
+And as much as that seems like a ton of complicated stuff, it really isn't. The only part that matters here is the `executes(context -> {})` part, where that lambda is the code run whenever your command is executed (or run basically). In there, we use yet another lambda to open our screen, and then return 1 for success. And now if we run our command, we will see that our config screen pops up and we're finally done with making a config screen class.
+		
+And that's about it for making a config screen with Tulip. Thanks for using Tulip as your config API!
