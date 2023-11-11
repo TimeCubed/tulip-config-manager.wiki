@@ -74,7 +74,7 @@ import net.fabricmc.api.ClientModInitializer;
 import io.github.timecubed.tulip.TulipConfigManager;
 
 public class MainClient implements ClientModInitializer {
-	TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false);
+	public static TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false); // addition
 
 	@Override
 	public void onInitializeClient() {
@@ -88,15 +88,15 @@ Now that we have our Tulip instance, we can add a couple of config values to it 
 package me.example.mod;
 
 import net.fabricmc.api.ClientModInitializer;
-import io.github.timecubed.tulip.TulipConfigManager;
+import io.github.timecubed.tulip.TulipConfigManager; // import
 
 public class MainClient implements ClientModInitializer {
 	public static TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false);
 
 	@Override
 	public void onInitializeClient() {
-		tulipInstance.saveProperty("example-property-name", 123);
-		tulipInstance.saveProperty("another-example-property", "example-value");
+		tulipInstance.saveProperty("example-property-name", 123);                // additions
+		tulipInstance.saveProperty("another-example-property", "example-value"); // additions
 	}
 }
 ```
@@ -108,7 +108,7 @@ public void onInitializeClient() {
 	tulipInstance.saveProperty("another-example-property", "example-value");
 
 	// Load values
-	tulipInstance.load();
+	tulipInstance.load(); // addition
 }
 ```
 This method doesn't take in any parameters, and will load all the values in the config file into the internal properties variable to be used later.
