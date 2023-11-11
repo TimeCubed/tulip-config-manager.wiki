@@ -18,10 +18,12 @@ To do so, go to the `dependencies` section of your `build.gradle` file and add t
 dependencies {
     // other dependencies
 
-    modImplementation "com.github.TimeCubed:tulip-config-manager:a.b.c-mc.version"
+    modImplementation "com.github.TimeCubed:tulip-config-manager:a.b.c"
 }
 ```
-Replace the `a.b.c-mc.version` part with the version you can selected (make sure to switch the seperator between the versions is a -)
+Replace the `a.b.c` part with the version you can selected (make sure to switch the seperator between the versions is a -)
+Note: The newest Tulip version does not require a version anymore, and you should be using the latest version for your mods.
+The newest version is backwards compatible with all previous versions, so there's no worry in updating (unless you've been using Tulip 1.0 and such).
 Now, run `./gradlew build` in the project root if you're on Linux, or run `gradlew build` on Windows CMD.
 You should now see that Gradle has downloaded the mod and remapped it.
 
