@@ -164,7 +164,7 @@ Here, we're accessing our `tulipInstance` variable from within our new class fil
 Now that we've discussed setting, getting, and loading configs, let's talk about saving them. Saving config files is done through the `save()` method, which like the `load()` method, does two things: saving, and error handling. The `save()` method throws an IOException, in case it couldn't save the config for some reason (invalid path, file was already in use by another mod/app, etc.). You can, again, skip the error handling in case you want to do it on your own using the `saveUnsafe()` method. Something to note about older versions before the introduction of the two 'unsafe' methods is that the old `save()` and `load()` methods used to be the exact same as the newer unsafe ones. Here's a small example:
 
 MainClient.java:
-```
+```java
 @Override
 public void onInitializeClient() {
 	tulipInstance.saveProperty("example-property-name", 123);                // Integer Property
