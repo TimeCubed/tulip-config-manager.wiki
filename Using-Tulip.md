@@ -21,11 +21,11 @@ dependencies {
     modImplementation "com.github.TimeCubed:tulip-config-manager:a.b.c-x.y.z"
 }
 ```
-Replace the `a.b.c` part with the version you can selected.
+Replace the `a.b.c-x.y.z` part with the version you have selected.
 
-(Small note: the current latest version as of writing this, 1.2.3, not only doesn't require a minecraft version, meaning you can remove the -x.y.z part, but it's also fully backwards compatible with the all previous versions, though the implementation of some methods has changed slightly, I've tried my best to keep things as compatible as possible)
+(Small note: the current latest version as of writing this, 1.2.2, not only doesn't require a specific Minecraft version, meaning you can remove the -x.y.z part, but it's also fully backwards compatible with the all previous versions. Though the implementation of some methods has changed slightly, I've tried my best to keep things as compatible as possible)
 
-Now, run `./gradlew build` in the project root if you're on Linux or if you're using Windows Powershell, or run `gradlew build` on Windows CMD.
+Now, run `./gradlew build` in the project root if you're on Linux and if you're using Windows PowerShell, or run `gradlew build` on Windows CMD.
 You should now see that Gradle has downloaded the mod and remapped it.
 
 Once Gradle finishes the build task, you're now ready to use Tulip!
@@ -33,8 +33,11 @@ Once Gradle finishes the build task, you're now ready to use Tulip!
 ## Using Tulip
 
 Now that we have Tulip installed and added as a dependency, we can now use Tulip in an example mod project.
+
 Before we continue, there is something to note: When you download a mod template, you can choose to split client and common resources, which makes it so servers don't crash if they accidentally have a client-only mod loaded. This tutorial's template will be using the split resources option, so you may have to do some extra stuff to get the same thing working without splitting resources.
+
 I've made a project tree below to help explain (and provide references for) some of the things I'm going to be talking about.
+
 ```
 path/to/project
 |- src
@@ -53,7 +56,11 @@ path/to/project
 |  |  |  |- example.mixins.json
 |- build.gradle
 ```
-Of course, this isn't the full project structure you'd find if you downloaded a mod template from the fabric website, but I'm omitting all of the irrelevant files to this tutorial. Here, since we're splitting client and server resources, we have two separate entry points, those being MainClient.java and MainServer.java, which are the client entry points and server points respectively. Continuing on, move to your client entry point, or if you're not splitting resources, move to your common entry point (which would be the only file acting as an entry point).
+
+Of course, this isn't the full project structure you'd find if you download a mod template from the fabric website, but I'm omitting all of the irrelevant files to this tutorial.
+
+Here, since we're splitting client and server resources, we have two separate entry points, those being MainClient.java and MainServer.java, which are the client entry points and server points respectively. Continuing on, move to your client entry point, or if you're not splitting resources, move to your common entry point (which would be the only file acting as an entry point).
+
 ```java
 package me.example.mod;
 
@@ -76,7 +83,7 @@ import net.fabricmc.api.ClientModInitializer;
 import io.github.timecubed.tulip.TulipConfigManager;
 
 public class MainClient implements ClientModInitializer {
-	public static TulipConfigManager tulipInstance = new TulipConfigManager("example-modid", false); // Create a new instance of the manager class
+	public static TulipConfigManager tulipInstance = new TulipConfigManager("example-modid"); // Create a new instance of the manager class
 
 	@Override
 	public void onInitializeClient() {
@@ -84,11 +91,13 @@ public class MainClient implements ClientModInitializer {
 	}
 }
 ```
-Here, we're instantiating a new instance of the TulipConfigManager class, whose constructor takes two parameters, a string and a boolean. The string is used for 2 things: the first is just your mod id. This mod id will be the one used for your config file's name. Now for the second usage, I'll have to explain what the boolean's used for. Its internal name is `absolutePath`, and if it is true, then, instead of making a config file at the standard fabric config directory with your mod's id as the name, Tulip will use the string as a path to your config file. This allows you to make custom config directories, if you'd like to.
+
+As of 1.2.2, there are two different constructors for the config manager class. One of them, shown above, takes only your mod's ID. It will set the path to your config file to be the standard fabric config directory, and sets the config file's name to your mod's ID. The other, takes both your mod's ID, and the absolute path to your config file (including the name and extension). The old constructor is left in the code for backwards compatibility.
 
 It's important to note that we made our instance of the class `public` and `static`. This is done so we can use the class outside of just the entry point class.
 
 Now that we have our Tulip instance, we can add a couple of config values to it like so:
+
 ```java
 package me.example.mod;
 
